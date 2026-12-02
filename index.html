@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaLab English</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 30px auto;
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        h1 {
+            color: #2563eb;
+            text-align: center;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>LinguaLab English</h1>
+        <p style="text-align:center;">
+            Speak English. Build confidence.
+        </p>
+
+        <h2>Class Schedule</h2>
+        <p>Welcome to our English conversation classes!</p>
+        <p>Monday - Thursday<br>6 PM - Mexico City time</p>
+
+        <form id="registrationForm">
+
+            <label for="studentName">Student Name:</label>
+            <input id="studentName" type="text"
+                placeholder="Enter your name" required>
+
+            <label for="email">Email:</label>
+            <input id="email" type="email"
+                placeholder="Enter your email" required>
+
+            <label for="phone">Phone:</label>
+            <input id="phone" type="tel"
+                placeholder="Enter your phone number" required>
+
+            <button type="submit">Reserve my spot</button>
+
+        </form>
+
+    </div>
+	
+<script>
+console.log(
+    "Existing reservations:",
+    JSON.parse(localStorage.getItem("reservations") || "[]")
+);
+
+    document.getElementById("registrationForm")
+        .addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById("studentName").value;
+        const email = document.getElementById("email").value;
+        const phone = document.getElementById("phone").value;
+		const reservation = {
+    		studentName: name,
+    		email: email,
+    		phone: phone,
+    		classTime: "6 PM",
+    		createdAt: new Date().toISOString()
+};
+
+console.log(reservation);
+const reservations = JSON.parse(
+    localStorage.getItem("reservations") || "[]"
+);
+
+reservations.push(reservation);
+
+localStorage.setItem(
+    "reservations",
+    JSON.stringify(reservations)
+);
+
+console.log("Saved reservations:", reservations);
+        alert("Thank you, " + name + "! Your information has been received.");
+
+    });
+
+</script>
+
+</body>
+</html>
