@@ -104,46 +104,69 @@
 
     </div>
 	
+
 <script>
-console.log(
-    "Existing reservations:",
-    JSON.parse(localStorage.getItem("reservations") || "[]")
-);
 
-    document.getElementById("registrationForm")
-        .addEventListener("submit", function(event) {
+const supabaseUrl = "https://pcmfwboiuyaecjsdfxzl.supabase.co";
+const supabaseKey = "sb_publishable_SSHz_eWOr4wNMu6r4ZqSVQ_HIB5YPUH";
 
-        event.preventDefault();
+const form = document.getElementById("registrationForm");
 
-        const name = document.getElementById("studentName").value;
-        const email = document.getElementById("email").value;
-        const phone = document.getElementById("phone").value;
-		const reservation = {
-    		studentName: name,
-    		email: email,
-    		phone: phone,
-    		classTime: "6 PM",
-    		createdAt: new Date().toISOString()
-};
+form.addEventListener("submit", async function(event) {
 
-console.log(reservation);
-const reservations = JSON.parse(
-    localStorage.getItem("reservations") || "[]"
-);
+    event.preventDefault();
 
-reservations.push(reservation);
+    const reservation = {
+        student_name: document.getElementById("studentName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        class_time: "6 PM"
+    };
 
-localStorage.setItem(
-    "reservations",
-    JSON.stringify(reservations)
-);
+    const button = form.querySelector("button");
+    button.disabled = true;
+    button.textContent = "Saving...";
 
-console.log("Saved reservations:", reservations);
-        alert("Thank you, " + name + "! Your information has been received.");
+    try {
 
-    });
+        const response = await fetch(
+            supabaseUrl + "/rest/v1/reservations",
+            {
+                method: "POST",
+                headers: {
+                    "apikey": supabaseKey,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify(reservation)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(await response.text());
+        }
+
+        alert("Thank you, " + reservation.student_name +
+              "! Your reservation has been saved.");
+
+        form.reset();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to save your reservation. Please try again.");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Reserve my spot";
+
+    }
+
+});
 
 </script>
+
 
 </body>
 </html>
