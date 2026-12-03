@@ -97,8 +97,32 @@
             <label for="phone">Phone:</label>
             <input id="phone" type="tel"
                 placeholder="Enter your phone number" required>
+<label>Select your class days:</label>
 
-            <button type="submit">Reserve my spot</button>
+<div>
+    <label><input type="checkbox" name="classDays" value="Monday" style="width:auto;"> Monday</label>
+    <label><input type="checkbox" name="classDays" value="Tuesday" style="width:auto;"> Tuesday</label>
+    <label><input type="checkbox" name="classDays" value="Wednesday" style="width:auto;"> Wednesday</label>
+    <label><input type="checkbox" name="classDays" value="Thursday" style="width:auto;"> Thursday</label>
+</div>
+
+<label for="classTime">Class time:</label>
+
+<select id="classTime" required style="width:100%; padding:12px; border-radius:8px;">
+    <option value="">Select a time</option>
+    <option value="6 PM">6:00 PM</option>
+    <option value="7 PM">7:00 PM</option>
+    <option value="8 PM">8:00 PM</option>
+</select>
+
+<p>Mexico City time</p>
+
+<label for="startDate">Starting date:</label>
+<input type="date" id="startDate" required>
+
+<p id="priceSummary"></p>            
+			
+			<button type="submit">Reserve my spot</button>
 
         </form>
 
@@ -111,18 +135,67 @@ const supabaseUrl = "https://pcmfwboiuyaecjsdfxzl.supabase.co";
 const supabaseKey = "sb_publishable_SSHz_eWOr4wNMu6r4ZqSVQ_HIB5YPUH";
 
 const form = document.getElementById("registrationForm");
+const dayCheckboxes = document.querySelectorAll('input[name="classDays"]');
 
-form.addEventListener("submit", async function(event) {
+function updatePrice() {
+    const selectedDays = document.querySelectorAll('input[name="classDays"]:checked');
+    const weeklyPrice = selectedDays.length * 75;
+
+    document.getElementById("priceSummary").textContent =
+        selectedDays.length + " classes per week — $" +
+        weeklyPrice + " MXN";
+}
+
+dayCheckboxes.forEach(function(checkbox) {
+    checkbox.addEventListener("change", updatePrice);
+});
+
+updatePrice();
+	
+	form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-    const reservation = {
-        student_name: document.getElementById("studentName").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        class_time: "6 PM"
-    };
+    const selectedDays = Array.from(
+    document.querySelectorAll('input[name="classDays"]:checked')
+).map(checkbox => checkbox.value);
 
+const startDate = document.getElementById("startDate").value;
+
+if (selectedDays.length === 0) {
+    alert("Please select at least one class day.");
+    return;
+}
+
+const date = new Date(startDate + "T00:00:00");
+const weekday = date.toLocaleDateString("en-US", { weekday: "long" });
+
+const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Mexico_City",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+}).format(new Date());
+
+if (startDate < today) {
+    alert("Please select a starting date that is not in the past.");
+    return;
+}
+
+if (!selectedDays.includes(weekday)) {
+    alert("Your starting date must match one of your selected class days.");
+    return;
+}
+
+const reservation = {
+    student_name: document.getElementById("studentName").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    class_time: document.getElementById("classTime").value,
+    class_days: selectedDays,
+    start_date: startDate,
+    weekly_price: selectedDays.length * 75
+};
     const button = form.querySelector("button");
     button.disabled = true;
     button.textContent = "Saving...";
@@ -146,11 +219,18 @@ form.addEventListener("submit", async function(event) {
             throw new Error(await response.text());
         }
 
-        alert("Thank you, " + reservation.student_name +
-              "! Your reservation has been saved.");
+       alert(
+    "Thank you, " + reservation.student_name + "!\n\n" +
+    "Your registration has been received.\n\n" +
+    "Class days: " + reservation.class_days.join(", ") + "\n" +
+    "Class time: " + reservation.class_time + " (Mexico City time)\n" +
+    "Starting date: " + reservation.start_date + "\n" +
+    "Weekly cost: $" + reservation.weekly_price + " MXN\n\n" +
+    "We will contact you to confirm your spot."
+);
 
-        form.reset();
-
+form.reset();
+updatePrice();
     } catch (error) {
 
         console.error(error);
